@@ -34,6 +34,7 @@
 1. 按功能打开表中的源文件。涉及按钮时，用按钮 ID 在模板和 `UI.bindElements()` 中定位入口，再打开实际处理方法的文件。
 2. 在根目录执行 `node scripts/build.js`。构建使用 Node.js 内置模块，读取本地资源，校验脚本后输出模块清单、文件体积和 PWA 缓存版本。
 3. 执行 `node scripts/build.js --check` 可检查现有产物是否与源码逐字节一致。双击 `dist/` 中的 `星迹环球旅行足迹图鉴 - Starpath Global Travel Footprint Atlas.html` 验证本地使用，或运行 `python -m http.server 8000 --bind 127.0.0.1 --directory dist`，通过 localhost 下的同名文件网址验证 PWA。
+4. 提交源码时一并提交重新生成的单文件 HTML。发布 Release 时，用这份 HTML 作为离线下载附件，并核对附件和仓库文件的 SHA-256。
 
 `scripts/build.js` 的 `modules` 数组是合成顺序。数据先于核心，对象定义先于启动。`ui-core.js` 创建 `UI`，其余 UI 文件通过 `Object.assign(UI, { … })` 扩展同一个对象。跨模块调用继续使用 `this.方法()` 或 `UI.方法()`。增加模块时，将它登记在依赖之后、`app.js` 之前。
 

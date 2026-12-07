@@ -699,6 +699,7 @@
         lastStorageError: '',
         _storageErrorNotified: false,
         storageAvailable: true,
+        initialDemoArchive: null,
         timeMachine: {
             active: false,
             paused: false,
@@ -1535,6 +1536,9 @@
                             } catch (_) {}
                         }
                         this.applyImportedData(checked.data, false);
+                        if (checked.version === CURRENT_ARCHIVE_VERSION && parsed.initialDemo === true) {
+                            this.initialDemoArchive = raw;
+                        }
                         // 每次打开程序固定默认视图：3D 地球 + 城市模式 + 行程线路 + 暗夜星辉（不影响用户已保存的旅行与飞行数据）
                         this.dataMode = 'city';
                         this.arcMode = 'chrono';
@@ -1562,10 +1566,25 @@
                 }
             }
             this.loadDemoData(false);
+            if (!StorageGuardian.getCorruptedInfo() && StorageGuardian.getHistorySnapshots().length === 0) {
+                this.initialDemoArchive = '';
+            }
             this.persistToStorage(true);
         },
 
+        canClearInitialDemo() {
+            if (this.initialDemoArchive === null) return false;
+            if (!this.storageAvailable) return true;
+            try {
+                const raw = window.localStorage.getItem(STORAGE_KEY);
+                return (raw ?? '') === this.initialDemoArchive;
+            } catch (_) {
+                return false;
+            }
+        },
+
         loadDemoData(markDirtyFlag = true) {
+            this.initialDemoArchive = null;
             this.visited = JSON.parse(JSON.stringify(DEMO_STATE.visited));
             for (const cityId of Object.keys(this.visited)) {
                 this.visited[cityId] = this.normalizeCityVisitRecord(this.visited[cityId]);
@@ -1597,6 +1616,7 @@
         },
 
         applyImportedData(data, markSaved = true) {
+            this.initialDemoArchive = null;
             this.visited = (data.visited && typeof data.visited === 'object') ? data.visited : {};
             for (const cityId of Object.keys(this.visited)) {
                 this.visited[cityId] = this.normalizeCityVisitRecord(this.visited[cityId]);
@@ -1771,6 +1791,7 @@
 
         // 智能合并去重导入（保留现有城市/手账/航班/相片，仅追加新记录并回填缺失媒体与字段）
         mergeImportedData(data, markSaved = true) {
+            this.initialDemoArchive = null;
             let addedCities = 0, addedVisits = 0, addedFlights = 0, mergedFlights = 0;
 
             // 1. 合并自定义城市与自定义机场、自定义机型、大本营机场
@@ -2090,6 +2111,7 @@
 
         // 支持防抖落盘：在手账高频打字时传 { debounce: true } 避免每次按键全量 JSON 序列化阻塞主线程
         markDirty(opts = {}) {
+            this.initialDemoArchive = null;
             this.isDirty = true;
             this.invalidateCaches();
             if (!opts.debounce) this.recordBackupEdit();
@@ -2123,6 +2145,12 @@
                 return false;
             }
             try {
+                const writeSnapshot = (snapshot) => {
+                    if (this.initialDemoArchive !== null) snapshot.initialDemo = true;
+                    const raw = JSON.stringify(snapshot);
+                    window.localStorage.setItem(STORAGE_KEY, raw);
+                    if (this.initialDemoArchive !== null) this.initialDemoArchive = raw;
+                };
                 // 若 IndexedDB 不可用，尝试携带照片存入 localStorage；超限时自动降级为仅存元数据
                 const useInlinePhotos = !PhotoStore.db && PhotoStore.memory.size > 0;
                 const snap = this.buildSnapshot({ includePhotos: useInlinePhotos });
@@ -2131,11 +2159,11 @@
                 }
                 let degradedWithoutInlinePhotos = false;
                 try {
-                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
+                    writeSnapshot(snap);
                 } catch (quotaErr) {
                     const slimSnap = this.buildSnapshot({ includePhotos: false });
                     if (!updateSavedTime && this.lastSavedAt) slimSnap.savedAt = this.lastSavedAt;
-                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(slimSnap));
+                    writeSnapshot(slimSnap);
                     if (useInlinePhotos) degradedWithoutInlinePhotos = true;
                 }
                 this.lastAutoSavedAt = new Date().toISOString();

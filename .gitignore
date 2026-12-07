@@ -1,5 +1,6 @@
 /backup/
-/dist/
+/dist/*
+!/dist/星迹环球旅行足迹图鉴 - Starpath Global Travel Footprint Atlas.html
 temp/
 .DS_Store
 Thumbs.db

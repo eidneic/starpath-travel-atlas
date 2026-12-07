@@ -1924,6 +1924,15 @@ const UI = {
                     this.showToast('已载入示例旅行足迹并保存', 'success', { undo: true });
                 });
             });
+            document.getElementById('btnClearInitialDemo').addEventListener('click', () => this.clearInitialDemo());
+            window.addEventListener('storage', (event) => {
+                if (AppState.initialDemoArchive === null || event.storageArea !== window.localStorage) return;
+                if ((event.key === STORAGE_KEY || event.key === null) && !AppState.canClearInitialDemo()) {
+                    AppState.initialDemoArchive = null;
+                    this.updateInitialDemoBanner();
+                }
+            });
+
             document.getElementById('btnClearAllData').addEventListener('click', () => {
                 this.openConfirm('清空全部足迹', '确定要清空城市与机场的全部记录、航班、相片、心愿单、自定义地点和线路吗？', () => {
                     UndoManager.record('清空全部足迹');
@@ -1954,7 +1963,45 @@ const UI = {
             });
         },
 
+        updateInitialDemoBanner() {
+            document.getElementById('initialDemoBanner').classList.toggle('hidden', AppState.initialDemoArchive === null);
+        },
+
+        clearInitialDemo() {
+            if (AppState.initialDemoArchive === null) return;
+            if (!AppState.canClearInitialDemo()) {
+                AppState.initialDemoArchive = null;
+                this.updateInitialDemoBanner();
+                this.showToast('本地存档已更新，请刷新后查看', 'warning');
+                return;
+            }
+
+            UndoManager.record('清空首次示例前状态');
+            AppState.initialDemoArchive = null;
+            AppState.visited = {};
+            AppState.wishlist = {};
+            AppState.baseAirportIds = [];
+            this.stopTimeMachine();
+            this.closeDetailDrawer();
+            this.closeAirportDetailDrawer();
+            AppState.invalidateCaches();
+            const saved = AppState.commitSave(true);
+            this.updateHeaderMeta();
+            this.updateStats();
+            this.updateCountryFilterOptions();
+            this.renderCityList();
+            this.renderAirportSidebar();
+            this.refreshAirportSelects();
+            this.renderPosterCanvas();
+            this.showToast(
+                saved ? '示例已清空并保存，可以记录自己的旅程了' : '示例已清空，浏览器未能保存本次修改',
+                saved ? 'success' : 'warning',
+                { undo: true }
+            );
+        },
+
         updateSaveIndicators() {
+            this.updateInitialDemoBanner();
             const quickBtn = document.getElementById('btnQuickSave');
             const quickDot = document.getElementById('quickSaveDot');
             const quickText = document.getElementById('quickSaveText');

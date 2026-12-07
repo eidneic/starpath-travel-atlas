@@ -6,7 +6,7 @@
 
 ![暗夜星辉主题下的 3D 地球和示例航线](docs/screenshots/night-globe.png)
 
-[在线打开](https://eidneic.github.io/starpath-travel-atlas/) · [打开单文件](https://eidneic.github.io/starpath-travel-atlas/%E6%98%9F%E8%BF%B9%E7%8E%AF%E7%90%83%E6%97%85%E8%A1%8C%E8%B6%B3%E8%BF%B9%E5%9B%BE%E9%89%B4%20-%20Starpath%20Global%20Travel%20Footprint%20Atlas.html) · [本地打包](#本地开发)
+[在线打开](https://eidneic.github.io/starpath-travel-atlas/) · [下载离线 HTML](https://github.com/eidneic/starpath-travel-atlas/releases/latest/download/Starpath-Global-Travel-Footprint-Atlas.html) · [查看仓库成品](dist/)
 
 ## 可以做什么
 
@@ -23,9 +23,11 @@
 
 ## 开始使用
 
-### 在线打开或保存单文件
+### 在线打开或下载离线版
 
-打开 [在线图鉴](https://eidneic.github.io/starpath-travel-atlas/) 即可使用。若要保存离线副本，在电脑上打开 [单文件页面](https://eidneic.github.io/starpath-travel-atlas/%E6%98%9F%E8%BF%B9%E7%8E%AF%E7%90%83%E6%97%85%E8%A1%8C%E8%B6%B3%E8%BF%B9%E5%9B%BE%E9%89%B4%20-%20Starpath%20Global%20Travel%20Footprint%20Atlas.html)，按 `Ctrl+S`（macOS 按 `⌘S`），在有格式选项时选择「仅 HTML」。以后双击保存的 HTML 即可离线使用，分享离线版时也可以直接发送这份文件。
+打开 [在线图鉴](https://eidneic.github.io/starpath-travel-atlas/) 即可使用。离线使用时，到 [GitHub Releases](https://github.com/eidneic/starpath-travel-atlas/releases/latest) 下载 `Starpath-Global-Travel-Footprint-Atlas.html`，在电脑上双击文件即可打开。分享离线版时直接发送这份 HTML。
+
+首次打开自动载入示例时，点击顶部栏下方的「一键清空示例」，即可从空白足迹开始记录。清空后可通过提示撤销。
 
 ### 记录第一座城市和一段航班
 
@@ -56,6 +58,8 @@ node scripts/build.js --check
 ```
 
 双击 `dist/` 中的 `星迹环球旅行足迹图鉴 - Starpath Global Travel Footprint Atlas.html` 预览。若要部署目录首页与 PWA，执行 `node scripts/build.js --pages`，然后将整个 `dist/` 部署到同一个 HTTPS 路径。源码位置和修改入口见 [架构索引](ARCHITECTURE.md)。
+
+提交源码更新时，一并提交重新构建的单文件 HTML。
 
 ## 开源许可
 

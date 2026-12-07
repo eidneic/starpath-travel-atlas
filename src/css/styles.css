@@ -121,6 +121,12 @@
             left: calc(0.75rem + env(safe-area-inset-left, 0px));
             right: calc(0.75rem + env(safe-area-inset-right, 0px));
         }
+        #initialDemoBanner {
+            top: calc(5.375rem + env(safe-area-inset-top, 0px));
+            left: 50%;
+            width: max-content;
+            max-width: calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+        }
         #floatingToolbar {
             bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
             max-width: calc(100vw - 16px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
